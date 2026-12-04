@@ -36,6 +36,11 @@ class Job {
   String place;
   String? mapUrl;
 
+  /// Explicit pin coordinates (carried from the customer booking). `mapUrl` is
+  /// also kept in `?q=lat,lng` form for the technician map screen.
+  double? lat;
+  double? lng;
+
   String? customerNote;
   final String location;
   final String serviceType;
@@ -74,6 +79,8 @@ class Job {
     required this.serviceType,
     this.note,
     this.mapUrl,
+    this.lat,
+    this.lng,
     this.customerNote,
     required this.createdAt,
     required this.startTime,
@@ -109,6 +116,8 @@ class Job {
       serviceType: json['serviceType'] ?? json['service'] ?? '',
       note: json['note'] ?? json['customerNote'],
       mapUrl: json['mapUrl'],
+      lat: (json['lat'] as num?)?.toDouble(),
+      lng: (json['lng'] as num?)?.toDouble(),
       customerNote: json['customerNote'],
       endTime: json['endTime'] is Timestamp
           ? (json['endTime'] as Timestamp).toDate()
@@ -177,6 +186,8 @@ class Job {
       "serviceType": serviceType,
       "note": note,
       'mapUrl': mapUrl,
+      'lat': lat,
+      'lng': lng,
       'customerNote': customerNote,
       'createdAt': createdAt.toIso8601String(),
       'startTime': startTime.toIso8601String(),
@@ -208,6 +219,8 @@ class Job {
       "phone": phone,
       "place": place,
       "mapUrl": mapUrl,
+      "lat": lat,
+      "lng": lng,
       "customerNote": customerNote,
       "location": location,
       "serviceType": serviceType,
@@ -259,6 +272,8 @@ class Job {
     String? location,
     String? serviceType,
     String? note,
+    double? lat,
+    double? lng,
   }) {
     return Job(
       id: id,
@@ -274,6 +289,8 @@ class Job {
       serviceType: serviceType ?? this.serviceType,
       note: note ?? this.note,
       mapUrl: mapUrl,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
       customerNote: customerNote,
       createdAt: createdAt,
       startTime: startTime,

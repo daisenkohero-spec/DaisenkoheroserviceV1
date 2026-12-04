@@ -21,6 +21,17 @@
   <title>Daisenko Hero Service</title>
   <link rel="manifest" href="manifest.json">
 
+  <!-- Google Maps (customer booking pin). DISABLED until a key is set.
+       To turn on the draggable map pin on the /book page:
+       1) Enable "Maps JavaScript API" on Google Cloud project daisenkoheroservicev1
+          (requires a billing account) and create an API key.
+       2) Uncomment the line below and put the key in it.
+       3) Set `kMapsEnabled = true` in lib/screens/customer/customer_booking_screen.dart
+       Until then the page uses device GPS (geolocation) to capture the pin.
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_MAPS_JS_API_KEY"></script>
+  -->
+
+
   <style>
     html, body { height: 100%; margin: 0; }
     /* หน้าโหลดแบรนด์ — แสดงจนกว่า Flutter จะวาดหน้าจอแรก

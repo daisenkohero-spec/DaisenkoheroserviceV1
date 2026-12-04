@@ -1,10 +1,15 @@
 // Onboard a technician in one command (interim admin tool).
 //
 // Usage:
-//   node add-technician.js "<name>" <phone> <password>
+//   node add-technician.js "<name>" <phone> <password> [baseLat] [baseLng]
 //
 // Example:
 //   node add-technician.js "ช่างสมชาย" 0811112222 changeme123
+//   node add-technician.js "ช่างสมชาย" 0811112222 changeme123 13.9890 100.6170
+//
+// baseLat/baseLng (optional) set the technician's home-base used by the
+// dispatcher's nearest-technician matching. They can also be set later in the
+// "ช่าง & พิกัด" admin screen.
 //
 // Creates the Firebase Auth login (email = <phone>@daisenkohero.local) AND the
 // matching `technicians` Firestore doc, linked by authUid, so the technician can
@@ -22,11 +27,22 @@ function emailForPhone(phone) {
 }
 
 async function main() {
-  const [name, phone, password] = process.argv.slice(2);
+  const [name, phone, password, latArg, lngArg] = process.argv.slice(2);
 
   if (!name || !phone || !password) {
-    console.error('Usage: node add-technician.js "<name>" <phone> <password>');
+    console.error('Usage: node add-technician.js "<name>" <phone> <password> [baseLat] [baseLng]');
     process.exit(1);
+  }
+
+  let baseLat = null;
+  let baseLng = null;
+  if (latArg !== undefined || lngArg !== undefined) {
+    baseLat = Number(latArg);
+    baseLng = Number(lngArg);
+    if (!Number.isFinite(baseLat) || !Number.isFinite(baseLng)) {
+      console.error("baseLat/baseLng must be numbers, e.g. 13.9890 100.6170");
+      process.exit(1);
+    }
   }
   if (password.length < 6) {
     console.error("Password must be at least 6 characters (Firebase minimum).");
@@ -64,6 +80,8 @@ async function main() {
     phone: String(phone).trim(),
     authUid: userRecord.uid,
     status: "offline",
+    active: true,
+    ...(baseLat !== null ? { baseLat, baseLng } : {}),
     createdAt: admin.firestore.Timestamp.now(),
   });
 

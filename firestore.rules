@@ -70,6 +70,32 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Customer booking requests from the public /book page.
+    // Anyone (unauthenticated customer) may CREATE a well-formed pending
+    // booking. Only admins can read, update (assign) or delete them.
+    // NOTE: public create is an abuse surface — keep validation strict and
+    // consider App Check / rate limiting before a wide public launch.
+    match /bookings/{id} {
+      allow create: if
+        request.resource.data.status == 'pending'
+        && request.resource.data.customer is string
+        && request.resource.data.customer.size() > 0
+        && request.resource.data.customer.size() < 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 6
+        && request.resource.data.phone.size() < 30
+        && request.resource.data.serviceType is string
+        && request.resource.data.serviceType.size() < 60
+        && request.resource.data.lat is number
+        && request.resource.data.lng is number
+        && request.resource.data.pdpaConsent == true
+        && (!('note' in request.resource.data)
+            || request.resource.data.note.size() < 1000)
+        && (!('address' in request.resource.data)
+            || request.resource.data.address.size() < 500);
+      allow read, update, delete: if isAdmin();
+    }
+
     // Legacy/unused collection — deny by default.
     match /users/{docId} {
       allow read, write: if false;

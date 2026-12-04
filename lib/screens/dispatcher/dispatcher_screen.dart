@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../providers/auth_provider.dart';
 import 'assign_job_screen.dart';
 import 'reporting_screen.dart';
+import 'bookings_inbox_screen.dart';
+import 'technicians_screen.dart';
 
 /// Admin dispatcher home — today's job board across the whole team.
 class DispatcherScreen extends StatelessWidget {
@@ -35,6 +37,15 @@ class DispatcherScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          _inboxAction(context),
+          IconButton(
+            tooltip: "ช่าง & พิกัด",
+            icon: const Icon(Icons.engineering),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const TechniciansScreen()),
+            ),
+          ),
           IconButton(
             tooltip: "รายงานสรุป",
             icon: const Icon(Icons.bar_chart),
@@ -119,6 +130,52 @@ class DispatcherScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  /// Inbox button with a live badge of pending customer bookings.
+  Widget _inboxAction(BuildContext context) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('bookings')
+          .where('status', isEqualTo: 'pending')
+          .snapshots(),
+      builder: (context, snap) {
+        final count = snap.data?.docs.length ?? 0;
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            IconButton(
+              tooltip: "คำขอจากลูกค้า",
+              icon: const Icon(Icons.inbox),
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BookingsInboxScreen()),
+              ),
+            ),
+            if (count > 0)
+              Positioned(
+                right: 6,
+                top: 8,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10)),
+                  constraints:
+                      const BoxConstraints(minWidth: 16, minHeight: 16),
+                  child: Text('$count',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold)),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 
