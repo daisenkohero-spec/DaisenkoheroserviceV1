@@ -40,15 +40,39 @@ service cloud.firestore {
       allow read: if isSignedIn();
 
       // A technician may update only their own doc (with first-login authUid
-      // claim), OR an admin may update any technician.
-      allow update: if isAdmin() || (isSignedIn() && (
-        resource.data.authUid == request.auth.uid ||
-        (!("authUid" in resource.data)
-          && request.resource.data.authUid == request.auth.uid)
-      ));
+      // claim), OR an admin may update any technician. A non-admin may NOT
+      // change `active` — only an admin approves/toggles availability, so a
+      // self-registered technician can't approve themselves.
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && (resource.data.authUid == request.auth.uid
+            || (!("authUid" in resource.data)
+                && request.resource.data.authUid == request.auth.uid))
+        && request.resource.data.active == resource.data.active
+      );
 
-      // Only admins create/delete technicians (also done via Admin SDK script).
-      allow create, delete: if isAdmin();
+      // Admins create technicians (via Admin SDK script or the dispatcher),
+      // OR a newly-signed-in technician may self-register their OWN pending
+      // profile (doc id == their uid, active == false, waits for approval).
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && techId == request.auth.uid
+        && request.resource.data.authUid == request.auth.uid
+        && request.resource.data.active == false
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() < 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 6
+        && request.resource.data.phone.size() < 30
+        && (!('baseLat' in request.resource.data)
+            || request.resource.data.baseLat is number)
+        && (!('baseLng' in request.resource.data)
+            || request.resource.data.baseLng is number)
+      );
+
+      // Only admins delete technicians.
+      allow delete: if isAdmin();
     }
 
     match /jobs/{jobId} {

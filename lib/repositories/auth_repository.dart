@@ -37,6 +37,16 @@ class AuthRepository {
 
     final uid = cred.user!.uid;
     final technician = await _fetchTechnician(uid: uid, phone: phone);
+
+    // Self-registered technicians start with active:false and must be approved
+    // by an admin before they can use the app. (Missing `active` = legacy
+    // technician created via script = treated as approved.)
+    final data = technician.data();
+    if (data != null && data['active'] == false) {
+      await _auth.signOut();
+      throw Exception('NOT_APPROVED');
+    }
+
     return UserModel(id: technician.id, name: technician['name'], token: uid);
   }
 

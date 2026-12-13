@@ -147,6 +147,8 @@ class AuthProvider extends ChangeNotifier {
       final msg = e.toString();
       if (msg.contains("PASSWORD_WRONG")) {
         _error = "รหัสผ่านไม่ถูกต้อง";
+      } else if (msg.contains("NOT_APPROVED")) {
+        _error = "บัญชีช่างยังรอแอดมินอนุมัติ กรุณารอสักครู่";
       } else if (msg.contains("NOT_ADMIN")) {
         _error = "บัญชีนี้ไม่มีสิทธิ์ผู้ดูแล";
       } else if (msg.contains("USER_NOT_FOUND")) {
