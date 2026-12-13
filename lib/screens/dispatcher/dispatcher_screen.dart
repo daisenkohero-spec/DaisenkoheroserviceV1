@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/new_booking_alerts.dart';
 import 'assign_job_screen.dart';
 import 'reporting_screen.dart';
 import 'bookings_inbox_screen.dart';
@@ -37,6 +38,9 @@ class DispatcherScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          // Invisible listener: beeps + pops a desktop notification + in-app
+          // banner whenever a new customer booking arrives (free-plan, no Blaze).
+          const NewBookingAlerts(),
           _inboxAction(context),
           IconButton(
             tooltip: "ช่าง & พิกัด",
