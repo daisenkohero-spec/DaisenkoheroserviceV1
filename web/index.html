@@ -58,6 +58,29 @@
     <div class="txt">กำลังโหลด… กรุณารอสักครู่</div>
   </div>
 
+  <script>
+    // Public customer booking page (/book) is the Air-D Solution brand.
+    // Re-skin the loading splash + tab title to Air-D ONLY on that route; the
+    // technician/admin app keeps its Daisenko splash untouched.
+    (function () {
+      try {
+        var isBook = location.pathname.indexOf('/book') !== -1 ||
+                     location.search.indexOf('page=book') !== -1;
+        if (!isBook) return;
+        document.title = 'จองช่างแอร์ · Air-D Solution';
+        var s = document.getElementById('app-splash');
+        if (s) {
+          s.style.background =
+            'linear-gradient(135deg,#227A67 0%,#2E9E86 60%,#3EB899 130%)';
+          var b = s.querySelector('.brand');
+          if (b) { b.textContent = 'AIR-D SOLUTION'; b.style.letterSpacing = '.1em'; }
+        }
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute('content', '#227A67');
+      } catch (e) {}
+    })();
+  </script>
+
   <script src="flutter_bootstrap.js" async></script>
   <script>
     // ซ่อนหน้าโหลดเมื่อ Flutter เริ่มแสดงผล

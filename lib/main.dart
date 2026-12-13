@@ -80,7 +80,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Techniqian',
+      // Route-aware browser tab title: the public /book page is the Air-D
+      // Solution brand; everything else (technician + admin app) is Daisenko.
+      onGenerateTitle: (_) {
+        final u = Uri.base;
+        final isBook =
+            u.path.contains('/book') || u.queryParameters['page'] == 'book';
+        return isBook
+            ? 'จองช่างแอร์ · Air-D Solution'
+            : 'Daisenko Hero Service';
+      },
       debugShowCheckedModeBanner: false,
 
       theme: ThemeData(primaryColor: Color(0xFF1E3A8A)),

@@ -88,6 +88,24 @@ class AuthProvider extends ChangeNotifier {
         await prefs.setString("userId", user.id);
         await prefs.setString("role", "admin");
 
+        // ผูก FCM token ของเครื่องทีม/ผู้ดูแลที่ล็อกอิน เพื่อรับแจ้งเตือน
+        // "มีลูกค้าจองใหม่" ทันที (เก็บแยกใน dispatch_tokens เพื่อไม่แตะทะเบียน
+        // admins ที่ล็อกห้ามเขียนจาก client). ลบออกตอน logout.
+        try {
+          final dispatchToken = await FirebaseMessaging.instance.getToken();
+          if (dispatchToken != null) {
+            await FirebaseFirestore.instance
+                .collection('dispatch_tokens')
+                .doc(user.id)
+                .set({
+                  'fcmToken': dispatchToken,
+                  'updatedAt': FieldValue.serverTimestamp(),
+                });
+          }
+        } catch (e) {
+          debugPrint("dispatch token register skipped: $e");
+        }
+
         await ActivityService.log(
           type: ActivityService.login,
           technicianId: user.id,
@@ -171,6 +189,16 @@ class AuthProvider extends ChangeNotifier {
         technicianId: userId,
       );
     } else if (userId != null && _isAdmin) {
+      // ลบ FCM token ของทีมออก เพื่อไม่ให้แจ้งเตือนงานใหม่ไปหาเครื่องที่ล็อกเอาต์แล้ว
+      try {
+        await FirebaseFirestore.instance
+            .collection('dispatch_tokens')
+            .doc(userId)
+            .delete();
+      } catch (e) {
+        debugPrint("dispatch token remove skipped: $e");
+      }
+
       await ActivityService.log(
         type: ActivityService.logout,
         technicianId: userId,

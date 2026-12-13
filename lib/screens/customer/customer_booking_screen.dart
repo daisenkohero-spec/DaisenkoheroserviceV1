@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../utils/geo.dart';
@@ -19,8 +20,12 @@ class CustomerBookingScreen extends StatefulWidget {
 }
 
 class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
-  static const primary = Color(0xFF1E3A8A);
-  static const accent = Color(0xFF0EA5E9);
+  // Air-D Solution brand palette (teal/green). This public booking page is the
+  // CUSTOMER-facing Air-D brand; the dispatch + technician side stays Daisenko
+  // ("บริการโดยทีมช่าง Daisenko"). Keep these in sync with css/styles.css in
+  // the air-d-solution site (--accent-deep / --accent).
+  static const primary = Color(0xFF227A67); // --accent-deep
+  static const accent = Color(0xFF2E9E86); // --accent
 
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
@@ -28,7 +33,14 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
   final _note = TextEditingController();
   final _address = TextEditingController();
 
-  static const _services = ['ล้างแอร์', 'ซ่อม / ไม่เย็น', 'ติดตั้ง', 'ย้ายแอร์'];
+  static const _services = [
+    'ล้างแอร์',
+    'ซ่อม / ไม่เย็น',
+    'เติมน้ำยา',
+    'ติดตั้ง',
+    'ย้ายแอร์',
+    'ตรวจเช็ก',
+  ];
   String _service = _services.first;
 
   bool _urgent = false;
@@ -42,6 +54,19 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
 
   bool _done = false;
   String _refNo = '';
+
+  @override
+  void initState() {
+    super.initState();
+    // Keep the browser tab titled as Air-D on this public page (otherwise the
+    // app's global title shows through).
+    SystemChrome.setApplicationSwitcherDescription(
+      const ApplicationSwitcherDescription(
+        label: 'จองช่างแอร์ · Air-D Solution',
+        primaryColor: 0xFF227A67,
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -132,11 +157,11 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
+      backgroundColor: const Color(0xFFF1F6F4),
       appBar: AppBar(
         backgroundColor: primary,
         foregroundColor: Colors.white,
-        title: const Text('จองช่างแอร์ · Daisenko Hero'),
+        title: const Text('จองช่างแอร์ · Air-D Solution'),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -300,6 +325,13 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
                           TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             ),
           ),
+          const SizedBox(height: 14),
+          const Center(
+            child: Text(
+              'บริการโดยทีมช่างมืออาชีพ Daisenko',
+              style: TextStyle(fontSize: 12.5, color: Colors.black45),
+            ),
+          ),
           const SizedBox(height: 28),
         ],
       ),
@@ -322,7 +354,8 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
               style: const TextStyle(fontSize: 16, color: primary)),
           const SizedBox(height: 12),
           const Text(
-            'ทีมกำลังจัดช่างที่อยู่ใกล้คุณที่สุด และจะติดต่อกลับทางเบอร์ที่ให้ไว้เร็ว ๆ นี้',
+            'ทีม Air-D Solution กำลังจัดช่างที่อยู่ใกล้คุณที่สุด '
+            'และจะติดต่อกลับทางเบอร์ที่ให้ไว้ (หรือไลน์ @airdsolution) เร็ว ๆ นี้',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.black54, height: 1.5),
           ),
@@ -369,7 +402,7 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
         prefixIcon: Icon(icon),
         isDense: true,
         filled: true,
-        fillColor: const Color(0xFFF8FAFC),
+        fillColor: const Color(0xFFF7FBF9),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,

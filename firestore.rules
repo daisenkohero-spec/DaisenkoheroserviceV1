@@ -96,6 +96,15 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Device tokens of admins/dispatchers, for "new booking" push alerts.
+    // An admin may write ONLY their own token doc (kept out of the admins
+    // registry, which is client-locked). The Cloud Function reads these via
+    // the Admin SDK (bypassing rules) to send notifications.
+    match /dispatch_tokens/{uid} {
+      allow read: if isSignedIn() && (uid == request.auth.uid || isAdmin());
+      allow write: if isAdmin() && uid == request.auth.uid;
+    }
+
     // Legacy/unused collection — deny by default.
     match /users/{docId} {
       allow read, write: if false;
