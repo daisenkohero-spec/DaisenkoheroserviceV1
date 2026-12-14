@@ -34,11 +34,15 @@ class _TaskScreenState extends State<TaskScreen> {
 
     final overdueJobs = jobProvider.overdueJobs;
 
+    // งานที่ต้องทำ = ยังไม่เสร็จ ยังไม่กำลังทำ และยังไม่เลยกำหนด (endTime ยังไม่ถึง)
+    // ครอบคลุมทั้งงานที่ยังไม่ถึงเวลา และงานที่ถึงเวลาแล้วแต่ช่างยังไม่กดเริ่ม
+    // (เดิมกรองด้วย startTime.isAfter(now) ทำให้งานที่เลยเวลาเริ่มแต่ยังไม่จบหายไปจากหน้าจอ)
     final upcomingJobs = jobs.where((j) {
       return j.status != JobStatus.completed &&
           j.status != JobStatus.working &&
-          j.startTime.isAfter(now);
-    }).toList();
+          j.endTime.isAfter(now);
+    }).toList()
+      ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
     final finishedJobs = jobs
         .where((j) => j.status == JobStatus.completed)
@@ -105,7 +109,7 @@ class _TaskScreenState extends State<TaskScreen> {
             /// ===== IN PROGRESS =====
             if (inProgressJobs.isNotEmpty) ...[
               _header(
-                'In progress (${inProgressJobs.length})',
+                'กำลังทำ (${inProgressJobs.length})',
                 inProgressOpen,
                 () => setState(() => inProgressOpen = !inProgressOpen),
                 Colors.orange,
@@ -117,7 +121,7 @@ class _TaskScreenState extends State<TaskScreen> {
             /// ===== OVERDUE =====
             if (overdueJobs.isNotEmpty) ...[
               _header(
-                'Late jobs (${overdueJobs.length})',
+                'เลยกำหนด (${overdueJobs.length})',
                 overdueOpen,
                 () => setState(() => overdueOpen = !overdueOpen),
                 Colors.red,
@@ -128,7 +132,7 @@ class _TaskScreenState extends State<TaskScreen> {
 
             /// ===== UPCOMING =====
             _header(
-              'Upcoming (${upcomingJobs.length})',
+              'งานที่ต้องทำ (${upcomingJobs.length})',
               upcomingOpen,
               () => setState(() => upcomingOpen = !upcomingOpen),
               primaryColor,
@@ -139,7 +143,7 @@ class _TaskScreenState extends State<TaskScreen> {
 
             /// ===== FINISHED =====
             _header(
-              'Finished (${finishedJobs.length})',
+              'เสร็จแล้ว (${finishedJobs.length})',
               finishedOpen,
               () => setState(() => finishedOpen = !finishedOpen),
               Colors.green,
