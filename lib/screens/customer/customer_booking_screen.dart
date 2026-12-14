@@ -55,6 +55,16 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
   bool _done = false;
   String _refNo = '';
 
+  // --- Lightweight, free anti-spam (no App Check / Blaze needed) ---
+  // When the form was first shown. A real customer needs time to pick a
+  // service, pin GPS and fill fields; a bot that posts within a couple of
+  // seconds of load is rejected. Threshold is deliberately tiny so it never
+  // trips a genuine user.
+  final DateTime _openedAt = DateTime.now();
+  // Honeypot: a field kept out of sight of humans. Simple bots that fill every
+  // field will populate it; if it's non-empty we silently drop the submit.
+  final _hpCompany = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +84,7 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
     _phone.dispose();
     _note.dispose();
     _address.dispose();
+    _hpCompany.dispose();
     super.dispose();
   }
 
@@ -110,6 +121,22 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
   }
 
   Future<void> _submit() async {
+    // Honeypot tripped → pretend success, write nothing. A real customer never
+    // sees or fills this field.
+    if (_hpCompany.text.trim().isNotEmpty) {
+      setState(() {
+        _done = true;
+        _refNo = 'XXXXXX';
+      });
+      return;
+    }
+    // Too-fast submit (bot). A human can't pick a service, grant GPS and fill
+    // the form in under ~3 seconds.
+    if (DateTime.now().difference(_openedAt).inMilliseconds < 3000) {
+      _snack('กรุณาตรวจทานข้อมูลอีกครั้งแล้วส่งใหม่อีกครั้ง');
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) return;
     if (_lat == null || _lng == null) {
       _snack('กรุณาปักหมุด/บันทึกตำแหน่งก่อน');
@@ -179,6 +206,15 @@ class _CustomerBookingScreenState extends State<CustomerBookingScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Honeypot — kept off-screen so humans never fill it; bots often do.
+          Offstage(
+            offstage: true,
+            child: TextField(
+              controller: _hpCompany,
+              autofillHints: const [AutofillHints.organizationName],
+              decoration: const InputDecoration(labelText: 'Company'),
+            ),
+          ),
           const SizedBox(height: 4),
           const Text('แจ้งงาน / เรียกช่างถึงบ้าน',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),

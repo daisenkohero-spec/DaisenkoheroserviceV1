@@ -101,7 +101,9 @@ service cloud.firestore {
     // consider App Check / rate limiting before a wide public launch.
     match /bookings/{id} {
       allow create: if
-        request.resource.data.status == 'pending'
+        // Cap the document shape so an attacker can't stuff huge/extra fields.
+        request.resource.data.keys().size() <= 16
+        && request.resource.data.status == 'pending'
         && request.resource.data.customer is string
         && request.resource.data.customer.size() > 0
         && request.resource.data.customer.size() < 120
@@ -112,7 +114,17 @@ service cloud.firestore {
         && request.resource.data.serviceType.size() < 60
         && request.resource.data.lat is number
         && request.resource.data.lng is number
+        // Reject fake/empty GPS: the pin must fall inside Thailand's bounds.
+        // Real /book submissions carry a device GPS fix; spam with (0,0) or
+        // random/foreign coordinates is dropped at the database.
+        && request.resource.data.lat >= 5.0
+        && request.resource.data.lat <= 21.0
+        && request.resource.data.lng >= 96.0
+        && request.resource.data.lng <= 106.0
         && request.resource.data.pdpaConsent == true
+        && request.resource.data.createdAt is timestamp
+        && (!('priority' in request.resource.data)
+            || request.resource.data.priority in ['normal', 'urgent'])
         && (!('note' in request.resource.data)
             || request.resource.data.note.size() < 1000)
         && (!('address' in request.resource.data)
