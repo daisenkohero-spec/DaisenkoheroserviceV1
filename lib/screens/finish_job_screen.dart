@@ -7,6 +7,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import '../providers/job_provider.dart';
 import '../services/activity_service.dart';
 import '../models/job_model.dart';
+import '../utils/review_request.dart';
 import 'nav_screen.dart';
 
 class FinishJobScreen extends StatefulWidget {
@@ -124,12 +125,158 @@ class _FinishJobScreenState extends State<FinishJobScreen> {
     );
 
     if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    // ✅ จบงานแล้ว → ชวนช่างส่งลิงก์ขอรีวิว Google ให้ลูกค้าทันที
+    // (จังหวะที่ลูกค้าพอใจที่สุด = ได้รีวิวง่ายสุด)
+    await _showReviewSheet();
+
+    if (!mounted) return;
     //  รีเฟรชหน้าเดิมแทน push ใหม่
-    Navigator.pop(context);
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const NavScreen(initialIndex: 2)),
       (route) => false,
+    );
+  }
+
+  /// ================= REVIEW REQUEST =================
+  Future<void> _showReviewSheet() async {
+    final message = buildReviewMessage(widget.job.customer);
+    final hasPhone = widget.job.phone.trim().isNotEmpty;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          16,
+          24,
+          24 + MediaQuery.of(ctx).viewPadding.bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 44,
+              height: 5,
+              margin: const EdgeInsets.only(bottom: 20),
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+            const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 48),
+            const SizedBox(height: 10),
+            const Text(
+              "ขอรีวิวจากลูกค้า",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: primaryColor,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              "งานเสร็จแล้ว! ส่งลิงก์ให้ลูกค้าให้ดาว ⭐ Google "
+              "ช่วยให้ทีมมีงานเข้ามากขึ้น",
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey[600], height: 1.4),
+            ),
+            const SizedBox(height: 22),
+
+            /// ส่ง SMS ให้เบอร์ลูกค้า (ปุ่มหลัก)
+            SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  if (hasPhone) {
+                    final ok = await launchReviewSms(widget.job.phone, message);
+                    if (!ok) await copyReviewMessage(message);
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(ok
+                              ? "เปิดข้อความถึงลูกค้าแล้ว กดส่งได้เลย"
+                              : "เปิดแอปข้อความไม่ได้ — คัดลอกข้อความไว้ให้แล้ว"),
+                        ),
+                      );
+                    }
+                  } else {
+                    await copyReviewMessage(message);
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content:
+                              Text("ไม่มีเบอร์ลูกค้า — คัดลอกข้อความไว้ให้แล้ว วางใน LINE ได้เลย"),
+                        ),
+                      );
+                    }
+                  }
+                },
+                icon: Icon(hasPhone ? Icons.sms_rounded : Icons.copy_rounded),
+                label: Text(
+                  hasPhone ? "ส่ง SMS ขอรีวิวให้ลูกค้า" : "คัดลอกข้อความขอรีวิว",
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+
+            /// เปิดหน้ารีวิวให้ลูกค้ากดหน้างาน
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: primaryColor,
+                  side: const BorderSide(color: primaryColor),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  await launchReviewPage();
+                },
+                icon: const Icon(Icons.qr_code_2_rounded),
+                label: const Text(
+                  "เปิดหน้ารีวิวให้ลูกค้ากดหน้างาน",
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+
+            /// ข้าม
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(
+                "ข้ามไปก่อน",
+                style: TextStyle(color: Colors.grey[500]),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
