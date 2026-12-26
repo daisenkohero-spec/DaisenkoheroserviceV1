@@ -17,10 +17,10 @@ const Map<String, String> kTechSkills = {
 };
 
 /// Training / certification level. The Daisenko differentiator: every
-/// technician should pass Daisenko Academy (Daikin Level 1) before taking jobs.
+/// technician should pass Daisenko Hero Academy (Daikin Level 1) before taking jobs.
 const Map<String, String> kAcademyLevels = {
   'none': 'ยังไม่ผ่านอบรม',
-  'academy': 'ผ่าน Daisenko Academy',
+  'academy': 'ผ่าน Daisenko Hero Academy',
   'daikin_l1': 'Daikin Level 1',
   'daikin_l2': 'Daikin Level 2',
   'senior': 'ช่างอาวุโส / หัวหน้าทีม',

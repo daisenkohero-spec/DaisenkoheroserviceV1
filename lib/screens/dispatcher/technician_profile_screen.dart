@@ -286,7 +286,7 @@ class _TechnicianProfileScreenState extends State<TechnicianProfileScreen> {
                 SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'ช่างควรผ่าน Daisenko Academy (Daikin Level 1) ก่อนรับงานจริง',
+                    'ช่างควรผ่าน Daisenko Hero Academy (Daikin Level 1) ก่อนรับงานจริง',
                     style: TextStyle(fontSize: 12, color: Colors.deepOrange),
                   ),
                 ),

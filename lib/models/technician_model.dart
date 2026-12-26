@@ -60,7 +60,7 @@ class Technician {
 
   bool get hasBase => baseLat != null && baseLng != null;
 
-  /// True once the technician has passed at least Daisenko Academy.
+  /// True once the technician has passed at least Daisenko Hero Academy.
   bool get isTrained =>
       academyLevel != null && academyLevel != 'none' && academyLevel!.isNotEmpty;
 
