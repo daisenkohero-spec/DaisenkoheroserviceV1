@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../models/technician_model.dart';
+import '../../models/technician_vocab.dart';
+import 'technician_profile_screen.dart';
 
 /// Admin screen to manage technician home-base location + availability, which
 /// powers the nearest-technician matching. No terminal needed.
@@ -211,6 +213,8 @@ class TechniciansScreen extends StatelessWidget {
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          _qualPreview(context, t),
           if (pending) ...[
             const SizedBox(height: 8),
             SizedBox(
@@ -227,6 +231,77 @@ class TechniciansScreen extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  void _openProfile(BuildContext context, Technician t) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => TechnicianProfileScreen(tech: t)),
+    );
+  }
+
+  /// A one-line qualification summary + tap target to open the full profile.
+  Widget _qualPreview(BuildContext context, Technician t) {
+    final skillText = t.skills.isEmpty
+        ? 'ยังไม่ระบุทักษะ'
+        : t.skills.map(skillLabel).join(', ');
+    final areaText = t.serviceAreas.isEmpty
+        ? 'ยังไม่ระบุพื้นที่'
+        : t.serviceAreas.join(', ');
+    return InkWell(
+      onTap: () => _openProfile(context, t),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: primary.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        t.isTrained ? Icons.school : Icons.school_outlined,
+                        size: 15,
+                        color: t.isTrained ? Colors.green : Colors.deepOrange,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          academyLabel(t.academyLevel),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color:
+                                t.isTrained ? Colors.green : Colors.deepOrange,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Text('ทักษะ: $skillText',
+                      style: const TextStyle(
+                          fontSize: 12, color: Colors.black54)),
+                  Text('พื้นที่: $areaText',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12, color: Colors.black54)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: primary),
+          ],
+        ),
       ),
     );
   }

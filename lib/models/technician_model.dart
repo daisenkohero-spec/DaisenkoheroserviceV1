@@ -20,6 +20,25 @@ class Technician {
   /// Optional coverage radius in km (informational for now).
   final double? serviceRadiusKm;
 
+  // ===== Qualification (Phase 1 — feeds Dispatch matching, see §5) =====
+
+  /// Skill keys this technician can do (see kTechSkills), e.g. ['clean','repair'].
+  final List<String> skills;
+
+  /// Service-area names the technician covers, e.g. ['ธัญบุรี','รังสิต'].
+  final List<String> serviceAreas;
+
+  /// Training level key (see kAcademyLevels). Null == not yet trained.
+  final String? academyLevel;
+
+  /// Free-text certifications / courses the technician holds.
+  final List<String> certifications;
+
+  // ===== Performance (populated over time; shown read-only) =====
+  final double? ratingAvg;
+  final int completedCount;
+  final int reworkCount;
+
   Technician({
     required this.id,
     required this.name,
@@ -30,12 +49,26 @@ class Technician {
     this.baseLng,
     this.active = true,
     this.serviceRadiusKm,
+    this.skills = const [],
+    this.serviceAreas = const [],
+    this.academyLevel,
+    this.certifications = const [],
+    this.ratingAvg,
+    this.completedCount = 0,
+    this.reworkCount = 0,
   });
 
   bool get hasBase => baseLat != null && baseLng != null;
 
+  /// True once the technician has passed at least Daisenko Academy.
+  bool get isTrained =>
+      academyLevel != null && academyLevel != 'none' && academyLevel!.isNotEmpty;
+
   factory Technician.fromFirestore(Map<String, dynamic> j, String id) {
     double? asDouble(dynamic v) => v == null ? null : (v as num).toDouble();
+    List<String> asList(dynamic v) =>
+        v is List ? v.map((e) => e.toString()).toList() : const <String>[];
+    int asInt(dynamic v) => v is num ? v.toInt() : 0;
     return Technician(
       id: id,
       name: (j['name'] ?? '').toString(),
@@ -47,6 +80,13 @@ class Technician {
       // Treat missing `active` as true so existing technicians stay eligible.
       active: j['active'] == null ? true : (j['active'] == true),
       serviceRadiusKm: asDouble(j['serviceRadiusKm']),
+      skills: asList(j['skills']),
+      serviceAreas: asList(j['serviceAreas']),
+      academyLevel: j['academyLevel'] as String?,
+      certifications: asList(j['certifications']),
+      ratingAvg: asDouble(j['ratingAvg']),
+      completedCount: asInt(j['completedCount']),
+      reworkCount: asInt(j['reworkCount']),
     );
   }
 }
