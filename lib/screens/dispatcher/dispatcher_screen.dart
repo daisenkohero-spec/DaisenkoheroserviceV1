@@ -7,6 +7,7 @@ import 'assign_job_screen.dart';
 import 'reporting_screen.dart';
 import 'bookings_inbox_screen.dart';
 import 'technicians_screen.dart';
+import 'coverage_screen.dart';
 
 /// Admin dispatcher home — today's job board across the whole team.
 class DispatcherScreen extends StatelessWidget {
@@ -48,6 +49,14 @@ class DispatcherScreen extends StatelessWidget {
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const TechniciansScreen()),
+            ),
+          ),
+          IconButton(
+            tooltip: "ความครอบคลุมพื้นที่",
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CoverageScreen()),
             ),
           ),
           IconButton(
