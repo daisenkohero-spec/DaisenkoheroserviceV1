@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/technician_model.dart';
 import '../../models/technician_vocab.dart';
 import '../../services/dispatch_service.dart';
+import '../../services/customer_notify.dart';
 
 /// Admin form to create & assign a job. Picks service type + area, then the
 /// Dispatch engine (dispatch_service.dart, §5) suggests the best-fit
@@ -120,7 +121,19 @@ class _AssignJobScreenState extends State<AssignJobScreen> {
       });
 
       if (!mounted) return;
-      _toast("มอบหมายงานให้ $_selectedTechName เรียบร้อย");
+      // Offer to send the customer a confirmation (LINE / SMS / copy).
+      final msg = CustomerNotify.messageForStatus(
+        'assigned',
+        customer: _customer.text.trim(),
+        service: skillLabel(_serviceKey!),
+        date: _todayStr,
+        start: _fmt(_start),
+        end: _fmt(_end),
+        techName: _selectedTechName,
+      );
+      await showNotifyCustomerSheet(context,
+          phone: _phone.text.trim(), message: msg);
+      if (!mounted) return;
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;

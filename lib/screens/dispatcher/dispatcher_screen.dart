@@ -8,6 +8,7 @@ import 'reporting_screen.dart';
 import 'bookings_inbox_screen.dart';
 import 'technicians_screen.dart';
 import 'coverage_screen.dart';
+import '../../services/customer_notify.dart';
 
 /// Admin dispatcher home — today's job board across the whole team.
 class DispatcherScreen extends StatelessWidget {
@@ -133,7 +134,7 @@ class DispatcherScreen extends StatelessWidget {
                         final data = docs[i].data() as Map<String, dynamic>;
                         final techName =
                             techNames[data['technicianId']] ?? 'ไม่ระบุช่าง';
-                        return _jobCard(data, techName);
+                        return _jobCard(context, data, techName);
                       },
                     ),
                   ),
@@ -211,7 +212,7 @@ class DispatcherScreen extends StatelessWidget {
     );
   }
 
-  Widget _jobCard(Map<String, dynamic> j, String techName) {
+  Widget _jobCard(BuildContext context, Map<String, dynamic> j, String techName) {
     final status = (j['status'] ?? 'assigned').toString();
     final color = _statusColor(status);
     return Container(
@@ -265,6 +266,29 @@ class DispatcherScreen extends StatelessWidget {
               Text(techName,
                   style: const TextStyle(
                       color: primary, fontWeight: FontWeight.w600, fontSize: 13)),
+              const Spacer(),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF06C755),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 32),
+                ),
+                icon: const Icon(Icons.campaign, size: 18),
+                label: const Text('แจ้งลูกค้า', style: TextStyle(fontSize: 13)),
+                onPressed: () => showNotifyCustomerSheet(
+                  context,
+                  phone: (j['phone'] ?? '').toString(),
+                  message: CustomerNotify.messageForStatus(
+                    status,
+                    customer: (j['customer'] ?? '').toString(),
+                    service: (j['service'] ?? '').toString(),
+                    date: (j['date'] ?? '').toString(),
+                    start: (j['start'] ?? '').toString(),
+                    end: (j['end'] ?? '').toString(),
+                    techName: techName,
+                  ),
+                ),
+              ),
             ],
           ),
         ],
